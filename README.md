@@ -1,4 +1,4 @@
-# Azure AI Invoice Extractor — POC
+# Azure AI Invoice Extractor
 
 A minimal Proof of Concept demonstrating **Azure AI Document Intelligence** (formerly Form Recognizer) for automated invoice field extraction using Next.js App Router.
 
