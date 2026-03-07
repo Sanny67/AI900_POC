@@ -59,6 +59,54 @@ export async function POST(request) {
       return field.value ?? field.content ?? null;
     };
 
+    const formatDateValue = (value) => {
+      if (!value) return null;
+
+      const date = value instanceof Date ? value : new Date(value);
+      if (Number.isNaN(date.getTime())) return null;
+
+      return new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(date);
+    };
+
+    const getDateValue = (field) => {
+      if (!field) return null;
+      const raw = field.value ?? field.valueDate ?? field.content ?? null;
+      return formatDateValue(raw) ?? (typeof raw === 'string' ? raw : null);
+    };
+
+    const getAddressValue = (field) => {
+      if (!field) return null;
+
+      const value = field.value ?? null;
+      if (typeof value === 'string' && value.trim()) {
+        return value.trim();
+      }
+
+      if (value && typeof value === 'object') {
+        const standardParts = [
+          value.streetAddress,
+          value.city,
+          value.state,
+          value.postalCode,
+          value.countryRegion,
+        ].filter(Boolean);
+
+        if (standardParts.length > 0) {
+          return standardParts.join(', ');
+        }
+      }
+
+      if (typeof field.content === 'string' && field.content.trim()) {
+        return field.content.trim();
+      }
+
+      return null;
+    };
+
     // Helper to format currency fields
     const getCurrencyValue = (field) => {
       if (!field || !field.value) return null;
@@ -90,17 +138,17 @@ export async function POST(request) {
     const extractedData = {
       // Vendor / Supplier info
       vendorName: getFieldValue(fields.VendorName),
-      vendorAddress: getFieldValue(fields.VendorAddress),
+      vendorAddress: getAddressValue(fields.VendorAddress),
       vendorTaxId: getFieldValue(fields.VendorTaxId),
 
       // Customer / Bill-to info
       customerName: getFieldValue(fields.CustomerName),
-      customerAddress: getFieldValue(fields.BillingAddress),
+      customerAddress: getAddressValue(fields.BillingAddress),
 
       // Invoice metadata
       invoiceId: getFieldValue(fields.InvoiceId),
-      invoiceDate: getFieldValue(fields.InvoiceDate),
-      dueDate: getFieldValue(fields.DueDate),
+      invoiceDate: getDateValue(fields.InvoiceDate),
+      dueDate: getDateValue(fields.DueDate),
       purchaseOrder: getFieldValue(fields.PurchaseOrder),
 
       // Amounts

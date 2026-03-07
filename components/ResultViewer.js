@@ -33,14 +33,12 @@ export default function ResultViewer({ data }) {
     if (value == null || value === '') {
       return <span className="field-value null-value">—</span>;
     }
+
     // Currency objects have a "formatted" property
     if (typeof value === 'object' && value.formatted) {
       return <span className={`field-value ${className}`}>{value.formatted}</span>;
     }
-    // Date objects come back as JS Date — format them nicely
-    if (value instanceof Date) {
-      return <span className={`field-value ${className}`}>{value.toLocaleDateString()}</span>;
-    }
+
     return <span className={`field-value ${className}`}>{String(value)}</span>;
   };
 
